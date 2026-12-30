@@ -1,0 +1,3036 @@
+{
+  "datasets": [
+    {
+      "name": "458f3939",
+      "displayName": "ds_revenue",
+      "queryLines": [
+        "SELECT order_date, restaurant_id, branch_name, location_type, channel,\r\n",
+        "       completed_orders, gross_revenue, net_revenue,\r\n",
+        "       concat(restaurant_id, '|', order_date) AS branch_day\r\n",
+        "FROM ws_dbxproject2.restaurant_gold.gold_branch_daily_revenue"
+      ],
+      "columns": [
+        {
+          "displayName": "average_order",
+          "description": "",
+          "expression": "try_divide(SUM(gross_revenue), SUM(completed_orders))"
+        },
+        {
+          "displayName": "net_per_branch_day",
+          "description": "",
+          "expression": "try_divide(SUM(net_revenue), COUNT(DISTINCT branch_day))"
+        }
+      ]
+    },
+    {
+      "name": "9233fe29",
+      "displayName": "ds_live",
+      "queryLines": [
+        "SELECT order_date, order_hour, branch_name, channel,\r\n",
+        "       total_orders, cancelled_orders, normal_orders,\r\n",
+        "       total_orders - normal_orders AS difference,\r\n",
+        "       date_format(last_order_at, 'HH:mm') AS newest_order\r\n",
+        "FROM ws_dbxproject2.restaurant_gold.gold_live_orders"
+      ]
+    },
+    {
+      "name": "72c486e7",
+      "displayName": "ds_busy",
+      "queryLines": [
+        "WITH past AS (\r\n",
+        "  SELECT * FROM ws_dbxproject2.restaurant_gold.gold_branch_hourly_orders\r\n",
+        "  WHERE order_date <= '2026-12-25'\r\n",
+        "),\r\n",
+        "days_open AS (\r\n",
+        "  SELECT branch_name, weekday, COUNT(DISTINCT order_date) AS days\r\n",
+        "  FROM past\r\n",
+        "  GROUP BY branch_name, weekday\r\n",
+        ")\r\n",
+        "SELECT past.branch_name,\r\n",
+        "       concat(weekday(past.order_date) + 1, ' ', left(past.weekday, 3)) AS day,\r\n",
+        "       past.order_hour,\r\n",
+        "       SUM(past.total_orders) / MAX(days_open.days) AS usual_orders\r\n",
+        "FROM past\r\n",
+        "JOIN days_open ON days_open.branch_name = past.branch_name\r\n",
+        "              AND days_open.weekday = past.weekday\r\n",
+        "GROUP BY 1, 2, 3"
+      ]
+    },
+    {
+      "name": "b159dc6c",
+      "displayName": "ds_customers",
+      "queryLines": [
+        "SELECT date_format(order_month, 'yyyy-MM') AS month,\r\n",
+        "       COUNT_IF(customer_type = 'new')       AS new_customers,\r\n",
+        "       COUNT_IF(customer_type = 'returning') AS returning_customers,\r\n",
+        "       AVG(CASE WHEN customer_type = 'new'       THEN amount_spent END) AS spent_per_new,\r\n",
+        "       AVG(CASE WHEN customer_type = 'returning' THEN amount_spent END) AS spent_per_returning\r\n",
+        "FROM ws_dbxproject2.restaurant_gold.gold_customer_monthly\r\n",
+        "WHERE order_month BETWEEN '2025-01-01' AND '2026-11-01'\r\n",
+        "GROUP BY order_month"
+      ]
+    },
+    {
+      "name": "67527fc9",
+      "displayName": "ds_customer_trend",
+      "queryLines": [
+        "SELECT order_month,\r\n",
+        "       COUNT_IF(customer_type = 'new') AS new_customers\r\n",
+        "FROM ws_dbxproject2.restaurant_gold.gold_customer_monthly\r\n",
+        "WHERE order_month BETWEEN '2025-01-01' AND '2026-11-01'\r\n",
+        "GROUP BY order_month"
+      ]
+    },
+    {
+      "name": "501f51ae",
+      "displayName": "ds_items",
+      "queryLines": [
+        "SELECT date_format(order_month, 'yyyy-MM') AS month,\r\n",
+        "       branch_name, item_name, category,\r\n",
+        "       quantity_sold, item_revenue\r\n",
+        "FROM ws_dbxproject2.restaurant_gold.gold_item_monthly_sales\r\n",
+        "WHERE order_month BETWEEN '2025-01-01' AND '2026-11-01'"
+      ]
+    },
+    {
+      "name": "77bce273",
+      "displayName": "ds_combos",
+      "queryLines": [
+        "SELECT date_format(order_month, 'yyyy-MM') AS month,\r\n",
+        "       branch_name, item_name, quantity_sold\r\n",
+        "FROM ws_dbxproject2.restaurant_gold.gold_item_monthly_sales\r\n",
+        "WHERE order_month BETWEEN '2025-01-01' AND '2026-11-01'\r\n",
+        "  AND is_combo"
+      ]
+    },
+    {
+      "name": "c9f59192",
+      "displayName": "ds_reviews",
+      "queryLines": [
+        "WITH found AS (\r\n",
+        "  SELECT review_id,\r\n",
+        "         COUNT_IF(feeling = 'praise')    AS praise,\r\n",
+        "         COUNT_IF(feeling = 'complaint') AS complaints\r\n",
+        "  FROM ws_dbxproject2.restaurant_gold.gold_review_topics\r\n",
+        "  WHERE NOT (topic = 'delivery' AND channel = 'POS')\r\n",
+        "  GROUP BY review_id\r\n",
+        ")\r\n",
+        "SELECT reviews.review_id, reviews.review_date, branches.branch_name, orders.channel,\r\n",
+        "       coalesce(found.praise, 0)     AS praise,\r\n",
+        "       coalesce(found.complaints, 0) AS complaints\r\n",
+        "FROM ws_dbxproject2.restaurant_silver.fact_reviews AS reviews\r\n",
+        "JOIN ws_dbxproject2.restaurant_silver.fact_orders AS orders\r\n",
+        "  ON orders.order_id = reviews.order_id\r\n",
+        "JOIN ws_dbxproject2.restaurant_silver.dim_branches AS branches\r\n",
+        "  ON branches.restaurant_id = orders.restaurant_id\r\n",
+        "LEFT JOIN found ON found.review_id = reviews.review_id"
+      ]
+    },
+    {
+      "name": "e263d0aa",
+      "displayName": "ds_topics",
+      "queryLines": [
+        "SELECT review_id, review_date, branch_name, channel, feeling,\r\n",
+        "       CASE WHEN topic = 'portion size' THEN 'Portion size *'\r\n",
+        "            ELSE initcap(topic) END AS topic\r\n",
+        "FROM ws_dbxproject2.restaurant_gold.gold_review_topics\r\n",
+        "WHERE NOT (topic = 'delivery' AND channel = 'POS')"
+      ]
+    },
+    {
+      "name": "bec2161a",
+      "displayName": "ds_apps",
+      "queryLines": [
+        "SELECT reviews.review_date, branches.branch_name, orders.channel,\r\n",
+        "       CASE WHEN found.review_id IS NULL THEN 0 ELSE 100 END AS delivery_complaint_pct\r\n",
+        "FROM ws_dbxproject2.restaurant_silver.fact_reviews AS reviews\r\n",
+        "JOIN ws_dbxproject2.restaurant_silver.fact_orders AS orders\r\n",
+        "  ON orders.order_id = reviews.order_id\r\n",
+        "JOIN ws_dbxproject2.restaurant_silver.dim_branches AS branches\r\n",
+        "  ON branches.restaurant_id = orders.restaurant_id\r\n",
+        "LEFT JOIN ws_dbxproject2.restaurant_gold.gold_review_topics AS found\r\n",
+        "  ON found.review_id = reviews.review_id\r\n",
+        " AND found.topic = 'delivery' AND found.feeling = 'complaint'\r\n",
+        "WHERE orders.channel <> 'POS'"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "ee88da72",
+      "displayName": "Finance Director",
+      "layout": [
+        {
+          "widget": {
+            "name": "order-date",
+            "queries": [
+              {
+                "name": "dashboards/01f2035708c211f3926b49a48bea6304/datasets/01f203577c271fb49a1c1c64126c4087_order_date",
+                "query": {
+                  "datasetName": "458f3939",
+                  "fields": [
+                    {
+                      "name": "order_date",
+                      "expression": "`order_date`"
+                    },
+                    {
+                      "name": "order_date_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "selection": {
+                "defaultSelection": {
+                  "range": {
+                    "dataType": "DATE",
+                    "min": {
+                      "value": "2026-12-01T00:00:00.000"
+                    },
+                    "max": {
+                      "value": "2026-12-25T23:59:59.999"
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Order Date",
+                  "fields": []
+                }
+              },
+              "widgetType": "filter-date-range-picker",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "order_date",
+                    "queryName": "dashboards/01f2035708c211f3926b49a48bea6304/datasets/01f203577c271fb49a1c1c64126c4087_order_date"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 4,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "net-revenue-kes",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "458f3939",
+                  "fields": [
+                    {
+                      "name": "sum(net_revenue)",
+                      "expression": "SUM(`net_revenue`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Net Revenue (KES)",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(net_revenue)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 1,
+            "width": 4,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "b3071f61",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "458f3939",
+                  "fields": [
+                    {
+                      "name": "sum(completed_orders)",
+                      "expression": "SUM(`completed_orders`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Completed Orders",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(completed_orders)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 1,
+            "width": 4,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "002ef372",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "458f3939",
+                  "fields": [
+                    {
+                      "name": "measure(average_order)",
+                      "expression": "MEASURE(`average_order`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Average Order\n\nValue (KES)",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(average_order)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 1,
+            "width": 4,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "branch",
+            "queries": [
+              {
+                "name": "dashboards/01f2035708c211f3926b49a48bea6304/datasets/01f203577c271fb49a1c1c64126c4087_branch_name",
+                "query": {
+                  "datasetName": "458f3939",
+                  "fields": [
+                    {
+                      "name": "branch_name",
+                      "expression": "`branch_name`"
+                    },
+                    {
+                      "name": "branch_name_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Branch",
+                  "fields": []
+                }
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "branch_name",
+                    "queryName": "dashboards/01f2035708c211f3926b49a48bea6304/datasets/01f203577c271fb49a1c1c64126c4087_branch_name"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 0,
+            "width": 4,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "location-type",
+            "queries": [
+              {
+                "name": "dashboards/01f2035708c211f3926b49a48bea6304/datasets/01f203577c271fb49a1c1c64126c4087_location_type",
+                "query": {
+                  "datasetName": "458f3939",
+                  "fields": [
+                    {
+                      "name": "location_type",
+                      "expression": "`location_type`"
+                    },
+                    {
+                      "name": "location_type_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Location Type",
+                  "fields": []
+                }
+              },
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "location_type",
+                    "queryName": "dashboards/01f2035708c211f3926b49a48bea6304/datasets/01f203577c271fb49a1c1c64126c4087_location_type"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 0,
+            "width": 4,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "net-revenue-per-day",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "458f3939",
+                  "fields": [
+                    {
+                      "name": "daily(order_date)",
+                      "expression": "DATE_TRUNC(\"DAY\", `order_date`)"
+                    },
+                    {
+                      "name": "sum(net_revenue)",
+                      "expression": "SUM(`net_revenue`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Net Revenue Per Day (KES)",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "daily(order_date)",
+                  "displayName": "Order Date",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(net_revenue)",
+                  "axis": {
+                    "hideTitle": true
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            },
+            "variables": []
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 12,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "30d46f4f",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "458f3939",
+                  "fields": [
+                    {
+                      "name": "measure(net_per_branch_day)",
+                      "expression": "MEASURE(`net_per_branch_day`)"
+                    },
+                    {
+                      "name": "location_type",
+                      "expression": "`location_type`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"font-size:18px\">Location Type</span>\n\nAverage Net Per Branch Per Day (KES)",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "measure(net_per_branch_day)",
+                  "displayName": "Net Revenue Per Branch/Day",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "location_type",
+                  "axis": {
+                    "hideTitle": true
+                  },
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 6,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "a391bf4b",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "458f3939",
+                  "fields": [
+                    {
+                      "name": "sum(net_revenue)",
+                      "expression": "SUM(`net_revenue`)"
+                    },
+                    {
+                      "name": "channel",
+                      "expression": "`channel`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"font-size:18px;font-weight:500\">Channel</span>\n\nNet Revenue Per Channel (KES)",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "sum(net_revenue)",
+                  "displayName": "Net Revenue",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "channel",
+                  "axis": {
+                    "hideTitle": true
+                  },
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "branches",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "458f3939",
+                  "fields": [
+                    {
+                      "name": "branch_name",
+                      "expression": "`branch_name`"
+                    },
+                    {
+                      "name": "sum(net_revenue)",
+                      "expression": "SUM(`net_revenue`)"
+                    },
+                    {
+                      "name": "measure(net_per_branch_day)",
+                      "expression": "MEASURE(`net_per_branch_day`)"
+                    },
+                    {
+                      "name": "sum(completed_orders)",
+                      "expression": "SUM(`completed_orders`)"
+                    }
+                  ],
+                  "cubeGroupingSets": {
+                    "sets": [
+                      {
+                        "fieldNames": [
+                          "branch_name"
+                        ]
+                      },
+                      {}
+                    ]
+                  },
+                  "disaggregated": false,
+                  "orders": [
+                    {
+                      "direction": "ASC",
+                      "expression": "`branch_name`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Branches",
+                  "fields": []
+                }
+              },
+              "version": 4,
+              "widgetType": "pivot",
+              "encodings": {
+                "rows": {
+                  "fields": [
+                    {
+                      "fieldName": "branch_name",
+                      "displayName": "Branch Name",
+                      "scale": {
+                        "type": "categorical",
+                        "sort": {
+                          "by": "cell-reversed",
+                          "field": {
+                            "index": 0
+                          }
+                        }
+                      }
+                    }
+                  ],
+                  "headerTotalWidth": 211
+                },
+                "cells": {
+                  "displayAs": "columns",
+                  "fields": [
+                    {
+                      "fieldName": "sum(net_revenue)",
+                      "cellType": "text",
+                      "format": {
+                        "type": "number-plain",
+                        "abbreviation": "none",
+                        "decimalPlaces": {
+                          "type": "exact",
+                          "places": 0
+                        },
+                        "hideGroupSeparator": false
+                      },
+                      "contentAlignment": "right",
+                      "displayName": "Net Revenues",
+                      "style": {
+                        "type": "basic"
+                      }
+                    },
+                    {
+                      "fieldName": "measure(net_per_branch_day)",
+                      "cellType": "text",
+                      "format": {
+                        "type": "number-plain",
+                        "abbreviation": "none",
+                        "decimalPlaces": {
+                          "type": "exact",
+                          "places": 0
+                        },
+                        "hideGroupSeparator": false
+                      },
+                      "displayName": "Average Per Day"
+                    },
+                    {
+                      "fieldName": "sum(completed_orders)",
+                      "cellType": "text",
+                      "format": {
+                        "type": "number-plain",
+                        "abbreviation": "none",
+                        "decimalPlaces": {
+                          "type": "exact",
+                          "places": 0
+                        },
+                        "hideGroupSeparator": true
+                      },
+                      "displayName": "Orders"
+                    }
+                  ]
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 11,
+            "width": 7,
+            "height": 6
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "cd4603d1",
+      "displayName": "Operations Manager",
+      "layout": [
+        {
+          "widget": {
+            "name": "date",
+            "queries": [
+              {
+                "name": "dashboards/01f2035708c211f3926b49a48bea6304/datasets/01f2036b8b8b1daca9492b5b2e14e9ab_order_date",
+                "query": {
+                  "datasetName": "9233fe29",
+                  "fields": [
+                    {
+                      "name": "order_date",
+                      "expression": "`order_date`"
+                    },
+                    {
+                      "name": "order_date_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "selection": {
+                "defaultSelection": {
+                  "values": {
+                    "dataType": "DATE",
+                    "values": [
+                      {
+                        "value": "2026-12-28T00:00:00.000"
+                      }
+                    ]
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Date",
+                  "fields": []
+                }
+              },
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "order_date",
+                    "queryName": "dashboards/01f2035708c211f3926b49a48bea6304/datasets/01f2036b8b8b1daca9492b5b2e14e9ab_order_date"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 4,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "hour",
+            "queries": [
+              {
+                "name": "dashboards/01f2035708c211f3926b49a48bea6304/datasets/01f2036b8b8b1daca9492b5b2e14e9ab_order_hour",
+                "query": {
+                  "datasetName": "9233fe29",
+                  "fields": [
+                    {
+                      "name": "order_hour",
+                      "expression": "`order_hour`"
+                    },
+                    {
+                      "name": "order_hour_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "selection": {
+                "defaultSelection": {
+                  "values": {
+                    "dataType": "INTEGER",
+                    "values": [
+                      {
+                        "value": "13"
+                      }
+                    ]
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Hour",
+                  "fields": []
+                }
+              },
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "order_hour",
+                    "queryName": "dashboards/01f2035708c211f3926b49a48bea6304/datasets/01f2036b8b8b1daca9492b5b2e14e9ab_order_hour"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 0,
+            "width": 4,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "branch",
+            "queries": [
+              {
+                "name": "dashboards/01f2035708c211f3926b49a48bea6304/datasets/01f2036b8b8b1daca9492b5b2e14e9ab_branch_name",
+                "query": {
+                  "datasetName": "9233fe29",
+                  "fields": [
+                    {
+                      "name": "branch_name",
+                      "expression": "`branch_name`"
+                    },
+                    {
+                      "name": "branch_name_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f2035708c211f3926b49a48bea6304/datasets/01f20373cd7b1fbf8d57110ca7924784_branch_name",
+                "query": {
+                  "datasetName": "72c486e7",
+                  "fields": [
+                    {
+                      "name": "branch_name",
+                      "expression": "`branch_name`"
+                    },
+                    {
+                      "name": "branch_name_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Branch",
+                  "fields": []
+                }
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "branch_name",
+                    "queryName": "dashboards/01f2035708c211f3926b49a48bea6304/datasets/01f2036b8b8b1daca9492b5b2e14e9ab_branch_name"
+                  },
+                  {
+                    "fieldName": "branch_name",
+                    "queryName": "dashboards/01f2035708c211f3926b49a48bea6304/datasets/01f20373cd7b1fbf8d57110ca7924784_branch_name"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 0,
+            "width": 4,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "live-orders",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "9233fe29",
+                  "fields": [
+                    {
+                      "name": "sum(total_orders)",
+                      "expression": "SUM(`total_orders`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Live Orders",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(total_orders)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 1,
+            "width": 3,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "normal",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "9233fe29",
+                  "fields": [
+                    {
+                      "name": "sum(normal_orders)",
+                      "expression": "SUM(`normal_orders`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Normal",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(normal_orders)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 1,
+            "width": 3,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "cancelled",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "9233fe29",
+                  "fields": [
+                    {
+                      "name": "sum(cancelled_orders)",
+                      "expression": "SUM(`cancelled_orders`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Cancelled",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(cancelled_orders)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 1,
+            "width": 3,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "newest-order",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "9233fe29",
+                  "fields": [
+                    {
+                      "name": "newest_order",
+                      "expression": "`newest_order`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Newest Order",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "newest_order"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 1,
+            "width": 3,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "live-orders-vs-normal-per-channel",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "9233fe29",
+                  "fields": [
+                    {
+                      "name": "sum(total_orders)",
+                      "expression": "SUM(`total_orders`)"
+                    },
+                    {
+                      "name": "sum(normal_orders)",
+                      "expression": "SUM(`normal_orders`)"
+                    },
+                    {
+                      "name": "channel",
+                      "expression": "`channel`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Live Orders Against Normal, Per Channel",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "mark": {
+                "layout": "group"
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "fields": [
+                    {
+                      "fieldName": "sum(total_orders)",
+                      "displayName": "Live"
+                    },
+                    {
+                      "fieldName": "sum(normal_orders)",
+                      "displayName": "Normal"
+                    }
+                  ],
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "channel",
+                  "axis": {
+                    "hideTitle": true
+                  },
+                  "displayName": "Sales Channel",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "62b79937",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "9233fe29",
+                  "fields": [
+                    {
+                      "name": "branch_name",
+                      "expression": "`branch_name`"
+                    },
+                    {
+                      "name": "sum(total_orders)",
+                      "expression": "SUM(`total_orders`)"
+                    },
+                    {
+                      "name": "sum(normal_orders)",
+                      "expression": "SUM(`normal_orders`)"
+                    },
+                    {
+                      "name": "sum(difference)",
+                      "expression": "SUM(`difference`)"
+                    },
+                    {
+                      "name": "sum(cancelled_orders)",
+                      "expression": "SUM(`cancelled_orders`)"
+                    }
+                  ],
+                  "cubeGroupingSets": {
+                    "sets": [
+                      {
+                        "fieldNames": [
+                          "branch_name"
+                        ]
+                      },
+                      {}
+                    ]
+                  },
+                  "disaggregated": false,
+                  "orders": [
+                    {
+                      "direction": "ASC",
+                      "expression": "`branch_name`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 4,
+              "widgetType": "pivot",
+              "encodings": {
+                "rows": {
+                  "fields": [
+                    {
+                      "fieldName": "branch_name",
+                      "displayName": "Branch Name",
+                      "scale": {
+                        "type": "categorical",
+                        "sort": {
+                          "by": "cell-reversed",
+                          "field": {
+                            "index": 2
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "cells": {
+                  "displayAs": "columns",
+                  "fields": [
+                    {
+                      "fieldName": "sum(total_orders)",
+                      "cellType": "text",
+                      "displayName": "Live"
+                    },
+                    {
+                      "fieldName": "sum(normal_orders)",
+                      "cellType": "text",
+                      "format": {
+                        "type": "number-plain",
+                        "abbreviation": "none",
+                        "decimalPlaces": {
+                          "type": "exact",
+                          "places": 1
+                        },
+                        "hideGroupSeparator": true
+                      },
+                      "displayName": "Normal"
+                    },
+                    {
+                      "fieldName": "sum(difference)",
+                      "cellType": "text",
+                      "format": {
+                        "type": "number-plain",
+                        "abbreviation": "none",
+                        "decimalPlaces": {
+                          "type": "exact",
+                          "places": 1
+                        },
+                        "hideGroupSeparator": true
+                      },
+                      "displayName": "Above Normal"
+                    },
+                    {
+                      "fieldName": "sum(cancelled_orders)",
+                      "cellType": "text",
+                      "displayName": "Cancelled"
+                    }
+                  ],
+                  "hideHeader": false
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 8,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "usual-orders-per-hour",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "72c486e7",
+                  "fields": [
+                    {
+                      "name": "sum(usual_orders)",
+                      "expression": "SUM(`usual_orders`)"
+                    },
+                    {
+                      "name": "order_hour",
+                      "expression": "`order_hour`"
+                    },
+                    {
+                      "name": "day",
+                      "expression": "`day`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "#### <span style=\"font-size: 18px;\">When are we usually busy?</span>\n\nUsual Orders Per Hour. Stronger colour = busier",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "heatmap",
+              "encodings": {
+                "x": {
+                  "fieldName": "order_hour",
+                  "displayName": "Order Hours",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "day",
+                  "axis": {
+                    "hideTitle": true
+                  },
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "color": {
+                  "fieldName": "sum(usual_orders)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 14,
+            "width": 12,
+            "height": 7
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "af2f9519",
+      "displayName": "Marketing Manager",
+      "layout": [
+        {
+          "widget": {
+            "name": "month",
+            "queries": [
+              {
+                "name": "dashboards/01f2035708c211f3926b49a48bea6304/datasets/01f2039d67d316738117913414cad279_month",
+                "query": {
+                  "datasetName": "b159dc6c",
+                  "fields": [
+                    {
+                      "name": "month",
+                      "expression": "`month`"
+                    },
+                    {
+                      "name": "month_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f2035708c211f3926b49a48bea6304/datasets/01f203a04dd2148689f4158ff6053578_month",
+                "query": {
+                  "datasetName": "501f51ae",
+                  "fields": [
+                    {
+                      "name": "month",
+                      "expression": "`month`"
+                    },
+                    {
+                      "name": "month_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f2035708c211f3926b49a48bea6304/datasets/01f203a063091aeaa0dbb2ac8802ad16_month",
+                "query": {
+                  "datasetName": "77bce273",
+                  "fields": [
+                    {
+                      "name": "month",
+                      "expression": "`month`"
+                    },
+                    {
+                      "name": "month_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "selection": {
+                "defaultSelection": {
+                  "values": {
+                    "dataType": "STRING",
+                    "values": [
+                      {
+                        "value": "2026-11"
+                      }
+                    ]
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Month",
+                  "fields": []
+                }
+              },
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "month",
+                    "queryName": "dashboards/01f2035708c211f3926b49a48bea6304/datasets/01f2039d67d316738117913414cad279_month"
+                  },
+                  {
+                    "fieldName": "month",
+                    "queryName": "dashboards/01f2035708c211f3926b49a48bea6304/datasets/01f203a04dd2148689f4158ff6053578_month"
+                  },
+                  {
+                    "fieldName": "month",
+                    "queryName": "dashboards/01f2035708c211f3926b49a48bea6304/datasets/01f203a063091aeaa0dbb2ac8802ad16_month"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 4,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "new-customers",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "b159dc6c",
+                  "fields": [
+                    {
+                      "name": "sum(new_customers)",
+                      "expression": "SUM(`new_customers`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"font-size: 14px;\">New Customers</span>",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(new_customers)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 1,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "020473c3",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "b159dc6c",
+                  "fields": [
+                    {
+                      "name": "sum(returning_customers)",
+                      "expression": "SUM(`returning_customers`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"font-size: 14px;\">Returning Customers</span>",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(returning_customers)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 1,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "7a0fe973",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "b159dc6c",
+                  "fields": [
+                    {
+                      "name": "avg(spent_per_new)",
+                      "expression": "AVG(`spent_per_new`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"font-size:14px\">Spent Per New Customer (KES)</span>",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "avg(spent_per_new)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 1,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "ae81a3f4",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "b159dc6c",
+                  "fields": [
+                    {
+                      "name": "avg(spent_per_returning)",
+                      "expression": "AVG(`spent_per_returning`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"font-size:14px\">Spent Per Returning Customer (KES)</span>",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "avg(spent_per_returning)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 1,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "new-customers-per-month-all-branches",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "67527fc9",
+                  "fields": [
+                    {
+                      "name": "monthly(order_month)",
+                      "expression": "DATE_TRUNC(\"MONTH\", `order_month`)"
+                    },
+                    {
+                      "name": "sum(new_customers)",
+                      "expression": "SUM(`new_customers`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"font-size: 18px;\">New Customers Per Month, All Branches</span>",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "monthly(order_month)",
+                  "axis": {
+                    "hideTitle": true
+                  },
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(new_customers)",
+                  "axis": {
+                    "hideTitle": true
+                  },
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            },
+            "variables": []
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "branch-best-sellers-only",
+            "queries": [
+              {
+                "name": "dashboards/01f2035708c211f3926b49a48bea6304/datasets/01f203a04dd2148689f4158ff6053578_branch_name",
+                "query": {
+                  "datasetName": "501f51ae",
+                  "fields": [
+                    {
+                      "name": "branch_name",
+                      "expression": "`branch_name`"
+                    },
+                    {
+                      "name": "branch_name_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f2035708c211f3926b49a48bea6304/datasets/01f203a063091aeaa0dbb2ac8802ad16_branch_name",
+                "query": {
+                  "datasetName": "77bce273",
+                  "fields": [
+                    {
+                      "name": "branch_name",
+                      "expression": "`branch_name`"
+                    },
+                    {
+                      "name": "branch_name_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "selection": {
+                "defaultSelection": {
+                  "values": {
+                    "dataType": "STRING",
+                    "values": [
+                      {
+                        "value": "Galleria"
+                      }
+                    ]
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Branch(Best Sellers Only)",
+                  "fields": []
+                }
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "branch_name",
+                    "queryName": "dashboards/01f2035708c211f3926b49a48bea6304/datasets/01f203a04dd2148689f4158ff6053578_branch_name"
+                  },
+                  {
+                    "fieldName": "branch_name",
+                    "queryName": "dashboards/01f2035708c211f3926b49a48bea6304/datasets/01f203a063091aeaa0dbb2ac8802ad16_branch_name"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 0,
+            "width": 6,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "best-sellers1",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "501f51ae",
+                  "fields": [
+                    {
+                      "name": "item_name",
+                      "expression": "`item_name`"
+                    },
+                    {
+                      "name": "category",
+                      "expression": "`category`"
+                    },
+                    {
+                      "name": "sum(quantity_sold)",
+                      "expression": "SUM(`quantity_sold`)"
+                    },
+                    {
+                      "name": "sum(item_revenue)",
+                      "expression": "SUM(`item_revenue`)"
+                    }
+                  ],
+                  "cubeGroupingSets": {
+                    "sets": [
+                      {
+                        "fieldNames": [
+                          "item_name",
+                          "category"
+                        ]
+                      },
+                      {}
+                    ]
+                  },
+                  "disaggregated": false,
+                  "orders": [
+                    {
+                      "direction": "ASC",
+                      "expression": "`item_name`"
+                    },
+                    {
+                      "direction": "ASC",
+                      "expression": "`category`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"font-size: 18px;\">Best Sellers</span>",
+                  "fields": []
+                }
+              },
+              "version": 4,
+              "widgetType": "pivot",
+              "encodings": {
+                "rows": {
+                  "fields": [
+                    {
+                      "fieldName": "item_name",
+                      "displayName": "Item",
+                      "scale": {
+                        "type": "categorical",
+                        "sort": {
+                          "by": "cell-reversed",
+                          "field": {
+                            "index": 0
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "fieldName": "category",
+                      "displayName": "Category",
+                      "scale": {
+                        "type": "categorical"
+                      }
+                    }
+                  ],
+                  "headerTotalWidth": 404
+                },
+                "cells": {
+                  "displayAs": "columns",
+                  "fields": [
+                    {
+                      "fieldName": "sum(quantity_sold)",
+                      "cellType": "text",
+                      "format": {
+                        "type": "number-plain",
+                        "abbreviation": "none",
+                        "decimalPlaces": {
+                          "type": "exact",
+                          "places": 0
+                        },
+                        "hideGroupSeparator": false
+                      },
+                      "displayName": "Quantity"
+                    },
+                    {
+                      "fieldName": "sum(item_revenue)",
+                      "cellType": "text",
+                      "format": {
+                        "type": "number-plain",
+                        "abbreviation": "none",
+                        "decimalPlaces": {
+                          "type": "exact",
+                          "places": 0
+                        },
+                        "hideGroupSeparator": false
+                      },
+                      "displayName": "Revenue"
+                    }
+                  ]
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 9,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "revenue-by-category-kes",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "501f51ae",
+                  "fields": [
+                    {
+                      "name": "sum(item_revenue)",
+                      "expression": "SUM(`item_revenue`)"
+                    },
+                    {
+                      "name": "category",
+                      "expression": "`category`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"font-size: 18px;\">Revenue by Category (KES)</span>",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "sum(item_revenue)",
+                  "axis": {
+                    "hideTitle": true
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "category",
+                  "axis": {
+                    "hideTitle": true
+                  },
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 15,
+            "width": 12,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "best-combos-quantity-sold",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "77bce273",
+                  "fields": [
+                    {
+                      "name": "sum(quantity_sold)",
+                      "expression": "SUM(`quantity_sold`)"
+                    },
+                    {
+                      "name": "item_name",
+                      "expression": "`item_name`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"font-size: 18px;\">Best Combos (Quantity Sold)</span>",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "sum(quantity_sold)",
+                  "axis": {
+                    "hideTitle": true
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "item_name",
+                  "axis": {
+                    "hideTitle": true
+                  },
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 9,
+            "width": 6,
+            "height": 6
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "e3c941c4",
+      "displayName": "Quality Manager",
+      "layout": [
+        {
+          "widget": {
+            "name": "dates",
+            "queries": [
+              {
+                "name": "dashboards/01f2035708c211f3926b49a48bea6304/datasets/01f203a9e99317d79a731187bd52b048_review_date",
+                "query": {
+                  "datasetName": "c9f59192",
+                  "fields": [
+                    {
+                      "name": "review_date",
+                      "expression": "`review_date`"
+                    },
+                    {
+                      "name": "review_date_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f2035708c211f3926b49a48bea6304/datasets/01f203aa11da1d648865ba287b655241_review_date",
+                "query": {
+                  "datasetName": "bec2161a",
+                  "fields": [
+                    {
+                      "name": "review_date",
+                      "expression": "`review_date`"
+                    },
+                    {
+                      "name": "review_date_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f2035708c211f3926b49a48bea6304/datasets/01f203aa000316d191a9d2f205d177a9_review_date",
+                "query": {
+                  "datasetName": "e263d0aa",
+                  "fields": [
+                    {
+                      "name": "review_date",
+                      "expression": "`review_date`"
+                    },
+                    {
+                      "name": "review_date_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Dates",
+                  "fields": []
+                }
+              },
+              "widgetType": "filter-date-range-picker",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "review_date",
+                    "queryName": "dashboards/01f2035708c211f3926b49a48bea6304/datasets/01f203a9e99317d79a731187bd52b048_review_date"
+                  },
+                  {
+                    "fieldName": "review_date",
+                    "queryName": "dashboards/01f2035708c211f3926b49a48bea6304/datasets/01f203aa11da1d648865ba287b655241_review_date"
+                  },
+                  {
+                    "fieldName": "review_date",
+                    "queryName": "dashboards/01f2035708c211f3926b49a48bea6304/datasets/01f203aa000316d191a9d2f205d177a9_review_date"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 4,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "b073826c",
+            "queries": [
+              {
+                "name": "dashboards/01f2035708c211f3926b49a48bea6304/datasets/01f203a9e99317d79a731187bd52b048_branch_name",
+                "query": {
+                  "datasetName": "c9f59192",
+                  "fields": [
+                    {
+                      "name": "branch_name",
+                      "expression": "`branch_name`"
+                    },
+                    {
+                      "name": "branch_name_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f2035708c211f3926b49a48bea6304/datasets/01f203aa11da1d648865ba287b655241_branch_name",
+                "query": {
+                  "datasetName": "bec2161a",
+                  "fields": [
+                    {
+                      "name": "branch_name",
+                      "expression": "`branch_name`"
+                    },
+                    {
+                      "name": "branch_name_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f2035708c211f3926b49a48bea6304/datasets/01f203aa000316d191a9d2f205d177a9_branch_name",
+                "query": {
+                  "datasetName": "e263d0aa",
+                  "fields": [
+                    {
+                      "name": "branch_name",
+                      "expression": "`branch_name`"
+                    },
+                    {
+                      "name": "branch_name_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Branch",
+                  "fields": []
+                }
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "branch_name",
+                    "queryName": "dashboards/01f2035708c211f3926b49a48bea6304/datasets/01f203a9e99317d79a731187bd52b048_branch_name"
+                  },
+                  {
+                    "fieldName": "branch_name",
+                    "queryName": "dashboards/01f2035708c211f3926b49a48bea6304/datasets/01f203aa11da1d648865ba287b655241_branch_name"
+                  },
+                  {
+                    "fieldName": "branch_name",
+                    "queryName": "dashboards/01f2035708c211f3926b49a48bea6304/datasets/01f203aa000316d191a9d2f205d177a9_branch_name"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 0,
+            "width": 4,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "8862261e",
+            "queries": [
+              {
+                "name": "dashboards/01f2035708c211f3926b49a48bea6304/datasets/01f203a9e99317d79a731187bd52b048_channel",
+                "query": {
+                  "datasetName": "c9f59192",
+                  "fields": [
+                    {
+                      "name": "channel",
+                      "expression": "`channel`"
+                    },
+                    {
+                      "name": "channel_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f2035708c211f3926b49a48bea6304/datasets/01f203aa11da1d648865ba287b655241_channel",
+                "query": {
+                  "datasetName": "bec2161a",
+                  "fields": [
+                    {
+                      "name": "channel",
+                      "expression": "`channel`"
+                    },
+                    {
+                      "name": "channel_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f2035708c211f3926b49a48bea6304/datasets/01f203aa000316d191a9d2f205d177a9_channel",
+                "query": {
+                  "datasetName": "e263d0aa",
+                  "fields": [
+                    {
+                      "name": "channel",
+                      "expression": "`channel`"
+                    },
+                    {
+                      "name": "channel_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Channel",
+                  "fields": []
+                }
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "channel",
+                    "queryName": "dashboards/01f2035708c211f3926b49a48bea6304/datasets/01f203a9e99317d79a731187bd52b048_channel"
+                  },
+                  {
+                    "fieldName": "channel",
+                    "queryName": "dashboards/01f2035708c211f3926b49a48bea6304/datasets/01f203aa11da1d648865ba287b655241_channel"
+                  },
+                  {
+                    "fieldName": "channel",
+                    "queryName": "dashboards/01f2035708c211f3926b49a48bea6304/datasets/01f203aa000316d191a9d2f205d177a9_channel"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 0,
+            "width": 4,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "reviews",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "c9f59192",
+                  "fields": [
+                    {
+                      "name": "count(review_id)",
+                      "expression": "COUNT(`review_id`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"font-size: 18px;\">Reviews</span>",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "count(review_id)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 1,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "ede0b61b",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "c9f59192",
+                  "fields": [
+                    {
+                      "name": "sum(praise)",
+                      "expression": "SUM(`praise`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Praise",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(praise)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 1,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "fe45c800",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "c9f59192",
+                  "fields": [
+                    {
+                      "name": "sum(complaints)",
+                      "expression": "SUM(`complaints`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Complaints",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(complaints)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 1,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "topics",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "e263d0aa",
+                  "fields": [
+                    {
+                      "name": "feeling",
+                      "expression": "`feeling`"
+                    },
+                    {
+                      "name": "count(review_id)",
+                      "expression": "COUNT(`review_id`)"
+                    },
+                    {
+                      "name": "topic",
+                      "expression": "`topic`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"font-size: 18px;\">What Customers Praise and Complain About</span>",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "mark": {
+                "layout": "group"
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "count(review_id)",
+                  "axis": {
+                    "hideTitle": true
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "topic",
+                  "axis": {
+                    "hideTitle": true
+                  },
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "color": {
+                  "fieldName": "feeling",
+                  "displayName": "Feeling",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "delivery-complaint-reviews-pct",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "bec2161a",
+                  "fields": [
+                    {
+                      "name": "avg(delivery_complaint_pct)",
+                      "expression": "AVG(`delivery_complaint_pct`)"
+                    },
+                    {
+                      "name": "channel",
+                      "expression": "`channel`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "<span style=\"font-size:18px\">% of Reviews with a Delivery Complaint</span>",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "avg(delivery_complaint_pct)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  },
+                  "axis": {
+                    "hideTitle": true
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "channel",
+                  "axis": {
+                    "hideTitle": true
+                  },
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 9,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "a5cc54e0",
+            "spec": {
+              "widgetType": "text",
+              "version": 1,
+              "encodings": {
+                "text": {
+                  "lines": [
+                    "<span style=\"font-weight: 500;\">*Note: Portion size is the topic the AI gets wrong most often. Read it with care.*</span>"
+                  ],
+                  "fields": []
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 9,
+            "width": 6,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "0121ffc3",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "c9f59192",
+                  "fields": [
+                    {
+                      "name": "branch_name",
+                      "expression": "`branch_name`"
+                    },
+                    {
+                      "name": "count(review_id)",
+                      "expression": "COUNT(`review_id`)"
+                    },
+                    {
+                      "name": "sum(praise)",
+                      "expression": "SUM(`praise`)"
+                    },
+                    {
+                      "name": "sum(complaints)",
+                      "expression": "SUM(`complaints`)"
+                    },
+                    {
+                      "name": "avg(complaints)",
+                      "expression": "AVG(`complaints`)"
+                    }
+                  ],
+                  "cubeGroupingSets": {
+                    "sets": [
+                      {
+                        "fieldNames": [
+                          "branch_name"
+                        ]
+                      },
+                      {}
+                    ]
+                  },
+                  "disaggregated": false,
+                  "orders": [
+                    {
+                      "direction": "ASC",
+                      "expression": "`branch_name`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 4,
+              "widgetType": "pivot",
+              "encodings": {
+                "rows": {
+                  "fields": [
+                    {
+                      "fieldName": "branch_name",
+                      "displayName": "Branches",
+                      "scale": {
+                        "type": "categorical",
+                        "sort": {
+                          "by": "cell-reversed",
+                          "field": {
+                            "index": 2
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "cells": {
+                  "displayAs": "columns",
+                  "fields": [
+                    {
+                      "fieldName": "count(review_id)",
+                      "cellType": "text",
+                      "displayName": "Reviews"
+                    },
+                    {
+                      "fieldName": "sum(praise)",
+                      "cellType": "text",
+                      "displayName": "Praise"
+                    },
+                    {
+                      "fieldName": "sum(complaints)",
+                      "cellType": "text",
+                      "displayName": "Complaints"
+                    },
+                    {
+                      "fieldName": "avg(complaints)",
+                      "cellType": "text",
+                      "displayName": "Per Review"
+                    }
+                  ]
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 10,
+            "width": 6,
+            "height": 6
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "canvasBackgroundColor": {
+        "light": "#FAFAFB",
+        "dark": "#0B1220"
+      },
+      "widgetBackgroundColor": {
+        "light": "#FFFFFF",
+        "dark": "#152238"
+      },
+      "widgetBorderColor": {
+        "dark": "#24344F"
+      },
+      "fontColor": {
+        "light": "#11171C",
+        "dark": "#E8ECF0"
+      },
+      "selectionColor": {
+        "light": "#2272B4",
+        "dark": "#8ACAFF"
+      },
+      "widgetHeaderAlignment": "LEFT",
+      "widgetCornerRadius": 12,
+      "fontSettings": {
+        "base": {
+          "fontColor": {
+            "light": "#11171C"
+          }
+        }
+      },
+      "gridLineColor": {
+        "dark": "#24344F"
+      },
+      "axisLineColor": {
+        "dark": "#8FA3BF"
+      },
+      "visualizationColorMappings": [
+        {
+          "value": "POS",
+          "color": "#3987E5"
+        },
+        {
+          "value": "Glovo",
+          "color": "#C98500"
+        },
+        {
+          "value": "Uber Eats",
+          "color": "#199E70"
+        },
+        {
+          "value": "Bolt Food",
+          "color": "#9085E9"
+        },
+        {
+          "value": "praise",
+          "color": "#4CAF50"
+        },
+        {
+          "value": "complaint",
+          "color": "#E5534B"
+        }
+      ]
+    },
+    "applyModeEnabled": false
+  }
+}

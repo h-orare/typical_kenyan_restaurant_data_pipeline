@@ -1,0 +1,25 @@
+channel,order_number,problem
+Uber Eats,F1B175948ACE,sent twice
+POS,JH030-4960046005,unknown item
+Uber Eats,EE1DC14752AC,sent twice
+POS,JH074-5064507096,unknown branch
+POS,JH049-5814052111,wrong total
+POS,JH093-2496874851,unknown item
+Uber Eats,16C55E5BFB53,sent twice
+POS,JH057-7912803436,unknown item
+Bolt Food,5629807687,unknown branch
+Glovo,3890055006,unknown branch
+POS,JH073-2130412057,unknown branch
+POS,JH086-9999595612,unknown item
+POS,JH088-7436165038,unknown item
+POS,JH047-5703368363,unknown item
+POS,JH053-2458154988,unknown item
+POS,JH026-6337168838,sent twice
+POS,JH024-2114163496,unknown branch
+POS,JH086-7680513472,unknown item
+Glovo,8469697436,unknown branch
+POS,JH067-7259901607,unknown item
+Uber Eats,7482C76047B7,unknown item
+POS,JH011-8145162610,wrong total
+POS,JH042-9284300460,sent twice
+POS,JH052-6199898720,unknown branch

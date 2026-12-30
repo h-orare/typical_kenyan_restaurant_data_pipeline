@@ -1,0 +1,321 @@
+item_id,item_name,category,is_combo
+JM-001,House Coffee,Coffee,false
+JM-002,Espresso,Coffee,false
+JM-003,Macchiato,Coffee,false
+JM-004,Americano,Coffee,false
+JM-005,Cappuccino,Coffee,false
+JM-006,Caffe Latte,Coffee,false
+JM-007,Vanilla Latte,Coffee,false
+JM-008,Mocha,Coffee,false
+JM-009,Peppermint Mocha,Coffee,false
+JM-010,Malindi Macchiato,Coffee,false
+JM-011,Caramel Macchiato,Coffee,false
+JM-012,Regular Tea,Tea & Chocolate,false
+JM-013,Masala Tea,Tea & Chocolate,false
+JM-014,Hibiscus Tea,Tea & Chocolate,false
+JM-015,Green Tea,Tea & Chocolate,false
+JM-016,Herbal Tea,Tea & Chocolate,false
+JM-017,Malindi Chai Latte,Tea & Chocolate,false
+JM-018,Hibiscus Mint Tea,Tea & Chocolate,false
+JM-019,Kenyan Tea Pot,Tea & Chocolate,false
+JM-020,Masala Tea Pot,Tea & Chocolate,false
+JM-021,Green Tea Pot,Tea & Chocolate,false
+JM-022,Herbal Tea Pot,Tea & Chocolate,false
+JM-023,Hot Chocolate,Tea & Chocolate,false
+JM-024,Classic Dawa,Tea & Chocolate,false
+JM-025,Cinnamon Dawa,Tea & Chocolate,false
+JM-026,Turmeric Dawa,Tea & Chocolate,false
+JM-027,Mint Dawa,Tea & Chocolate,false
+JM-028,Citrus Dawa,Tea & Chocolate,false
+JM-029,Iced Tea,Cold Drinks,false
+JM-030,Iced Lemon & Ginger Tea,Cold Drinks,false
+JM-031,Iced Herbal Tea,Cold Drinks,false
+JM-032,Iced Arnold Palmer,Cold Drinks,false
+JM-033,Iced Tea with Fresh Juice,Cold Drinks,false
+JM-034,Hibiscus Ginger Iced Tea,Cold Drinks,false
+JM-035,Iced Coffee,Cold Drinks,false
+JM-036,Iced Latte,Cold Drinks,false
+JM-037,Iced Vanilla Latte,Cold Drinks,false
+JM-038,Iced Mocha,Cold Drinks,false
+JM-039,Iced Malindi Macchiato,Cold Drinks,false
+JM-040,Iced Caramel Macchiato,Cold Drinks,false
+JM-041,Iced Peppermint Mocha,Cold Drinks,false
+JM-042,Coconut Boba,Cold Drinks,false
+JM-043,Ruby Tropical Boba,Cold Drinks,false
+JM-044,Sunrise Boba,Cold Drinks,false
+JM-045,Apple Mango Boba,Cold Drinks,false
+JM-046,Minty Pineade,Cold Drinks,false
+JM-047,Pineapple Juice,Cold Drinks,false
+JM-048,Orange Juice,Cold Drinks,false
+JM-049,Mango Juice,Cold Drinks,false
+JM-050,Passion Juice,Cold Drinks,false
+JM-051,Tropical Juice,Cold Drinks,false
+JM-052,Hibiscus Tamarind,Cold Drinks,false
+JM-053,Classic Lemonade,Cold Drinks,false
+JM-054,Strawberry Lemonade,Cold Drinks,false
+JM-055,Strawberry Mojito,Cold Drinks,false
+JM-056,Passion Mojito,Cold Drinks,false
+JM-057,Beetroot Mojito,Cold Drinks,false
+JM-058,Hibiscus Treats,Cold Drinks,false
+JM-059,Shirley Temple,Cold Drinks,false
+JM-060,Vanilla Shake,Cold Drinks,false
+JM-061,Chocolate Shake,Cold Drinks,false
+JM-062,Mango Shake,Cold Drinks,false
+JM-063,Choc Chip Cookie Shake,Cold Drinks,false
+JM-064,Tropical Mix Shake,Cold Drinks,false
+JM-065,Espresso Caramel Shake,Cold Drinks,false
+JM-066,Double Mocha Shake,Cold Drinks,false
+JM-067,Strawberry Shake,Cold Drinks,false
+JM-068,Salted Caramel Shake,Cold Drinks,false
+JM-069,Strawberry Splash Smoothie,Cold Drinks,false
+JM-070,Banana Rama Smoothie,Cold Drinks,false
+JM-071,Mango Mania Smoothie,Cold Drinks,false
+JM-072,Tropical Mix Smoothie,Cold Drinks,false
+JM-073,Green Smoothie,Cold Drinks,false
+JM-074,Tropical Thunder Smoothie,Cold Drinks,false
+JM-075,Soda,Cold Drinks,false
+JM-076,Diet Soda,Cold Drinks,false
+JM-077,Mineral Water (Still),Cold Drinks,false
+JM-078,Mineral Water (Sparkling),Cold Drinks,false
+JM-079,Fruit Salad,Breakfast & Brunch,false
+JM-080,"Fruit Salad with Yogurt, Honey and Nuts",Breakfast & Brunch,false
+JM-081,Hot Oatmeal Porridge,Breakfast & Brunch,false
+JM-082,Homemade Granola,Breakfast & Brunch,false
+JM-083,Plain Omelette,Breakfast & Brunch,false
+JM-084,Spanish Omelette,Breakfast & Brunch,false
+JM-085,"Mushroom, Basil & Cheese Omelette",Breakfast & Brunch,false
+JM-086,Denver Omelette,Breakfast & Brunch,false
+JM-087,Egg & Veg Omelette Combo,Breakfast & Brunch,true
+JM-088,Egg and Cheese Breakfast Burrito,Breakfast & Brunch,false
+JM-089,Sausage and Egg Breakfast Burrito,Breakfast & Brunch,false
+JM-090,Classic Brunch,Breakfast & Brunch,true
+JM-091,House Sizzle Brunch,Breakfast & Brunch,true
+JM-092,Big Morning Fuel Combo,Breakfast & Brunch,true
+JM-093,Hearty Brunch Combo,Breakfast & Brunch,true
+JM-094,Full House Breakfast Combo,Breakfast & Brunch,true
+JM-095,The Morning Burst Combo,Breakfast & Brunch,true
+JM-096,Hungry Man's Breakfast,Breakfast & Brunch,true
+JM-097,A la Carte Sweet Crepes,Breakfast & Brunch,false
+JM-098,Sweet Crepes Combo,Breakfast & Brunch,true
+JM-099,Single Fluffy Homemade Pancake,Breakfast & Brunch,false
+JM-100,Classic Pancakes,Breakfast & Brunch,false
+JM-101,Pancakes Combo,Breakfast & Brunch,true
+JM-102,Two Eggs with Toast,Breakfast & Brunch,false
+JM-103,Two Eggs with Toast and Chips or Homefries,Breakfast & Brunch,false
+JM-104,Two Eggs with Toast and Sausage or Bacon,Breakfast & Brunch,false
+JM-105,Egg & Cheese Breakfast Sandwich,Breakfast & Brunch,false
+JM-106,Egg & Cheese Breakfast Sandwich with Sausage or Bacon,Breakfast & Brunch,false
+JM-107,Breakfast Sandwich Combo,Breakfast & Brunch,true
+JM-108,Build Your Own Salad (Base),Salads & Soups,false
+JM-109,Caesar Salad,Salads & Soups,false
+JM-110,Caesar Salad with Grilled Chicken,Salads & Soups,false
+JM-111,"Apple, Carrot & Roasted Cashew Salad",Salads & Soups,false
+JM-112,Grilled Chicken Strip Salad,Salads & Soups,false
+JM-113,California Garden Salad,Salads & Soups,false
+JM-114,Teriyaki Glow Chicken Salad,Salads & Soups,false
+JM-115,Crispy Chicken Breast Salad,Salads & Soups,false
+JM-116,Creamy Chicken and Veg Soup,Salads & Soups,false
+JM-117,Roasted Garlic and Tomato Soup,Salads & Soups,false
+JM-118,Grilled Cheese Sandwich,Sandwiches & Wraps,false
+JM-119,"Avocado, Cheese & Tomato Sandwich",Sandwiches & Wraps,false
+JM-120,Chicken & Cheese Sandwich,Sandwiches & Wraps,false
+JM-121,"Bacon, Lettuce and Tomato (BLT) Sandwich",Sandwiches & Wraps,false
+JM-122,BBQ Chicken Club Sandwich,Sandwiches & Wraps,false
+JM-123,Grilled Veggie Sandwich,Sandwiches & Wraps,false
+JM-124,Vegetable & Halloumi Panini,Sandwiches & Wraps,false
+JM-125,Grilled Chicken & Sundried Tomato Sandwich,Sandwiches & Wraps,false
+JM-126,Cheesy Chicken & Mushroom Sandwich,Sandwiches & Wraps,false
+JM-127,House Lunch,Sandwiches & Wraps,true
+JM-128,House Club Sandwich,Sandwiches & Wraps,true
+JM-129,Halloumi & Avocado Wrap,Sandwiches & Wraps,false
+JM-130,Crunchy Chicken Strip Wrap,Sandwiches & Wraps,false
+JM-131,California Chicken Wrap,Sandwiches & Wraps,false
+JM-132,BBQ Chicken & Cheese Wrap,Sandwiches & Wraps,false
+JM-133,Beef Burger,Burgers,false
+JM-134,Cheese Burger,Burgers,false
+JM-135,Slopstack Burger,Burgers,false
+JM-136,Hawaiian Caramelized Onion Burger,Burgers,false
+JM-137,Bacon Cheese Burger,Burgers,false
+JM-138,Ben's Burger,Burgers,false
+JM-139,Umami Burger,Burgers,false
+JM-140,Guacamole Bacon Cheese Burger,Burgers,false
+JM-141,Full House Burger,Burgers,false
+JM-142,Double-Double Burger,Burgers,false
+JM-143,Grilled Chicken Burger,Burgers,false
+JM-144,Grilled Chicken Cheese Burger,Burgers,false
+JM-145,Crunchy Chicken Burger,Burgers,false
+JM-146,Veggie Burger,Burgers,false
+JM-147,Veggie Cheese Burger,Burgers,false
+JM-148,Grilled Chicken Fajitas,Tex-Mex,false
+JM-149,Cheese Quesadilla,Tex-Mex,false
+JM-150,Chicken Quesadilla,Tex-Mex,false
+JM-151,Chicken Burrito,Tex-Mex,false
+JM-152,Margherita Pizza,Pizza,false
+JM-153,Hawaiian-Twist Pizza,Pizza,false
+JM-154,The Plot Chickens Pizza,Pizza,false
+JM-155,Steak Sensation Pizza,Pizza,false
+JM-156,Hot Shot Supreme Pizza,Pizza,false
+JM-157,Bacon and Garlic Mushroom Pizza,Pizza,false
+JM-158,Vegetable Curry,Main Dishes,false
+JM-159,Swahili Coconut Fish Curry,Main Dishes,false
+JM-160,Grilled Fish,Main Dishes,false
+JM-161,Breaded Fish,Main Dishes,false
+JM-162,Pan Fried Fish Fillet,Main Dishes,false
+JM-163,1/4 Chicken and Chips or Wedges,Main Dishes,false
+JM-164,Homestyle Chicken Dhania,Main Dishes,false
+JM-165,House Special Chicken Curry,Main Dishes,false
+JM-166,Chicken and Mushroom Medley Curry,Main Dishes,false
+JM-167,Grilled Chicken Breast,Main Dishes,false
+JM-168,Mushroom Chicken Breast,Main Dishes,false
+JM-169,Butter Chicken Korma,Main Dishes,false
+JM-170,Sticky Chicken Tenders,Main Dishes,false
+JM-171,Roast Half Chicken,Main Dishes,false
+JM-172,Barbecue Roast Chicken,Main Dishes,false
+JM-173,Saucy Sizzle Stir Fry (Chicken),Main Dishes,false
+JM-174,Saucy Sizzle Stir Fry (Beef),Main Dishes,false
+JM-175,Grilled Steak,Main Dishes,false
+JM-176,Pepper Steak,Main Dishes,false
+JM-177,Mushroom Steak,Main Dishes,false
+JM-178,Grilled Pork Chops,Main Dishes,false
+JM-179,Pork Spare Ribs,Main Dishes,false
+JM-180,Giant Samosa,Snacks & Sides,false
+JM-181,Chicken Pie,Snacks & Sides,false
+JM-182,Steak Pie,Snacks & Sides,false
+JM-183,Sausage Roll,Snacks & Sides,false
+JM-184,Chicken Wings,Snacks & Sides,false
+JM-185,Potato Wedges,Snacks & Sides,false
+JM-186,Parsley Potato Wedges,Snacks & Sides,false
+JM-187,Chips,Snacks & Sides,false
+JM-188,Chips Masala,Snacks & Sides,false
+JM-189,Mushroom Chips,Snacks & Sides,false
+JM-190,Chips or Wedges & Sausage,Snacks & Sides,false
+JM-191,Loaded Fries,Snacks & Sides,false
+JM-192,Baked Beans,Snacks & Sides,false
+JM-193,Guacamole,Snacks & Sides,false
+JM-194,One Egg,Snacks & Sides,false
+JM-195,Salsa,Snacks & Sides,false
+JM-196,Toast,Snacks & Sides,false
+JM-197,Honey Peanuts,Snacks & Sides,false
+JM-198,Sausage,Snacks & Sides,false
+JM-199,Homefries,Snacks & Sides,false
+JM-200,Sukumawiki,Snacks & Sides,false
+JM-201,Parsley Wedges (Side),Snacks & Sides,false
+JM-202,Bacon,Snacks & Sides,false
+JM-203,Cashew Nuts,Snacks & Sides,false
+JM-204,Grilled Onions,Snacks & Sides,false
+JM-205,Avocado,Snacks & Sides,false
+JM-206,Mushroom Sauce,Snacks & Sides,false
+JM-207,Charred Bell Peppers,Snacks & Sides,false
+JM-208,Gherkins,Snacks & Sides,false
+JM-209,Chapati (2),Snacks & Sides,false
+JM-210,Cheese,Snacks & Sides,false
+JM-211,Cumin Rice,Snacks & Sides,false
+JM-212,White Rice,Snacks & Sides,false
+JM-213,Stir Fried Rice,Snacks & Sides,false
+JM-214,Steamed Vegetables,Snacks & Sides,false
+JM-215,Mashed Potatoes,Snacks & Sides,false
+JM-216,Mexican Beans,Snacks & Sides,false
+JM-217,Mexican Rice,Snacks & Sides,false
+JM-218,House Biscoff Cake,Cakes & Pastries,false
+JM-219,Chocolate Fudge Cake,Cakes & Pastries,false
+JM-220,Carrot Cake,Cakes & Pastries,false
+JM-221,Salted Caramel Cake,Cakes & Pastries,false
+JM-222,Seasonal Special Cake,Cakes & Pastries,false
+JM-223,Plain Croissant,Cakes & Pastries,false
+JM-224,Ginger Scone,Cakes & Pastries,false
+JM-225,Assorted Muffins,Cakes & Pastries,false
+JM-226,Tea Cakes,Cakes & Pastries,false
+JM-227,Cinnamon Rolls,Cakes & Pastries,false
+JM-228,Banana Bread,Cakes & Pastries,false
+JM-229,Choc Croissant,Cakes & Pastries,false
+JM-230,Chocolate Chip Cookie,Cakes & Pastries,false
+JM-231,Brownie,Cakes & Pastries,false
+JM-232,Almond Croissant,Cakes & Pastries,false
+JM-233,Single Hot Beverage + Pastry,Cakes & Pastries,true
+JM-234,Ice Cream,Desserts & Ice Cream,false
+JM-235,Crepe with a Scoop of Ice Cream,Desserts & Ice Cream,false
+JM-236,Ice Cream Party Tub,Desserts & Ice Cream,false
+JM-237,Hot Fudge Sundae,Desserts & Ice Cream,false
+JM-238,Banana Split,Desserts & Ice Cream,false
+JM-239,Brownie Fudge Sundae,Desserts & Ice Cream,false
+JM-240,East African Blend Coffee Beans,Take-home Products,false
+JM-241,Espresso Coffee Beans,Take-home Products,false
+JM-242,Kenya Blue Blend Coffee Beans,Take-home Products,false
+JM-243,Kenya AA Coffee Beans,Take-home Products,false
+JM-244,Rwanda Lake Kivu Coffee Beans,Take-home Products,false
+JM-245,Uganda Kigezi Special Coffee Beans,Take-home Products,false
+JM-246,Ethiopian Yirgacheffe Coffee Beans,Take-home Products,false
+JM-247,Gold Label Tea (Pack),Take-home Products,false
+JM-248,Crispy Crunchy Granola Bar,Take-home Products,false
+JM-249,Chocolate Granola Bar,Take-home Products,false
+JM-250,Crispy Granola (Pack),Take-home Products,false
+JM-251,Tropical Granola (Pack),Take-home Products,false
+JM-252,House Love Cookies (Pack),Take-home Products,false
+JM-253,Cinnamon Cookies (Pack),Take-home Products,false
+JM-254,Ginger Lemon Cookies (Pack),Take-home Products,false
+JM-255,Chocolate Chip Cookies (Pack),Take-home Products,false
+JM-256,Oat and Raisin Cookies (Pack),Take-home Products,false
+JM-257,Macadamia Cookies (Pack),Take-home Products,false
+JM-258,Cappuccino Cookies (Pack),Take-home Products,false
+JM-259,Pinacolada Cookies (Pack),Take-home Products,false
+JM-260,Coconut Chocolate Chip Cookies (Pack),Take-home Products,false
+JM-261,Caramel Syrup (Bottle),Take-home Products,false
+JM-262,Vanilla Syrup (Bottle),Take-home Products,false
+JM-263,Toffee Nut Syrup (Bottle),Take-home Products,false
+JM-264,Hazelnut Syrup (Bottle),Take-home Products,false
+JM-265,Coconut Syrup (Bottle),Take-home Products,false
+JM-266,Peppermint Syrup (Bottle),Take-home Products,false
+JM-267,Thermal Mug,Take-home Products,false
+JM-268,Lactose Free Milk (Drink Extra),Add-ons,false
+JM-269,Espresso Shot (Drink Extra),Add-ons,false
+JM-270,Almond Milk (Drink Extra),Add-ons,false
+JM-271,Soy Milk (Drink Extra),Add-ons,false
+JM-272,Oat Milk (Drink Extra),Add-ons,false
+JM-273,Flavored Syrup Shot (Drink Extra),Add-ons,false
+JM-274,Ice Cream Scoop (Cake Extra),Add-ons,false
+JM-275,Cheese (Omelette Extra),Add-ons,false
+JM-276,Bacon (Omelette Extra),Add-ons,false
+JM-277,Sausage (Omelette Extra),Add-ons,false
+JM-278,Tomato (Omelette Extra),Add-ons,false
+JM-279,Onions (Omelette Extra),Add-ons,false
+JM-280,Bell Pepper (Omelette Extra),Add-ons,false
+JM-281,Mushrooms (Omelette Extra),Add-ons,false
+JM-282,Chicken (Salad Extra),Add-ons,false
+JM-283,Beef (Salad Extra),Add-ons,false
+JM-284,Halloumi (Salad Extra),Add-ons,false
+JM-285,Feta (Salad Extra),Add-ons,false
+JM-286,Cheddar (Salad Extra),Add-ons,false
+JM-287,One Egg (Salad Extra),Add-ons,false
+JM-288,Bacon (Salad Extra),Add-ons,false
+JM-289,Thousand Island Dressing (Salad Extra),Add-ons,false
+JM-290,Creamy Garlic Dressing (Salad Extra),Add-ons,false
+JM-291,Thai Dressing (Salad Extra),Add-ons,false
+JM-292,Vinegar (Salad Extra),Add-ons,false
+JM-293,Vinaigrette (Salad Extra),Add-ons,false
+JM-294,Sweet Chilli Sauce (Salad Extra),Add-ons,false
+JM-295,Honey Mustard (Salad Extra),Add-ons,false
+JM-296,Caesar Dressing (Salad Extra),Add-ons,false
+JM-297,Olive Oil (Salad Extra),Add-ons,false
+JM-298,Mango (Salad Extra),Add-ons,false
+JM-299,Pineapple (Salad Extra),Add-ons,false
+JM-300,Avocado Slices (Salad Extra),Add-ons,false
+JM-301,Grapes (Salad Extra),Add-ons,false
+JM-302,Apples (Salad Extra),Add-ons,false
+JM-303,Grilled Onions (Salad Extra),Add-ons,false
+JM-304,Baked Beans (Salad Extra),Add-ons,false
+JM-305,Charred Bell Peppers (Salad Extra),Add-ons,false
+JM-306,Gherkins (Salad Extra),Add-ons,false
+JM-307,Mushrooms (Salad Extra),Add-ons,false
+JM-308,Granola (Salad Extra),Add-ons,false
+JM-309,Honey Peanuts (Salad Extra),Add-ons,false
+JM-310,Cashew Nuts (Salad Extra),Add-ons,false
+JM-311,Side Dish (Sandwich Extra),Add-ons,false
+JM-312,Pineapple (Pizza Extra),Add-ons,false
+JM-313,Bacon (Pizza Extra),Add-ons,false
+JM-314,Sausage (Pizza Extra),Add-ons,false
+JM-315,Ham (Pizza Extra),Add-ons,false
+JM-316,Mushroom (Pizza Extra),Add-ons,false
+JM-317,Mozzarella (Pizza Extra),Add-ons,false
+JM-318,Halloumi (Pizza Extra),Add-ons,false
+JM-319,Beef (Pizza Extra),Add-ons,false
+JM-320,Chicken (Pizza Extra),Add-ons,false

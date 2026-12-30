@@ -1,0 +1,95 @@
+restaurant_id,branch_name,city_town,area,location_type,venue_type,opening_date
+JH-001,Adams Arcade,Nairobi,Ngong Road,Mall,Restaurant & Coffee Shop,1999
+JH-002,Mama Ngina Street,Nairobi,CBD,Street or town,Restaurant & Coffee Shop,Not publicly listed
+JH-003,Kimathi,Nairobi,CBD,Street or town,Restaurant & Coffee Shop,Not publicly listed
+JH-004,Uniafric,Nairobi,CBD,Street or town,Restaurant & Coffee Shop,Not publicly listed
+JH-005,Standard Street,Nairobi,CBD,Street or town,Restaurant & Coffee Shop,Not publicly listed
+JH-006,Monrovia,Nairobi,CBD,Street or town,Restaurant & Coffee Shop,Not publicly listed
+JH-007,Embassy,Nairobi,CBD,Street or town,Restaurant & Coffee Shop,Not publicly listed
+JH-008,Phoenix,Nairobi,CBD,Street or town,Restaurant & Coffee Shop,Not publicly listed
+JH-009,Kenya RE,Nairobi,CBD,Street or town,Restaurant & Coffee Shop,Not publicly listed
+JH-010,DownTown,Nairobi,CBD,Street or town,Restaurant & Coffee Shop,Not publicly listed
+JH-011,ABC Place,Nairobi,Westlands,Mall,Restaurant & Coffee Shop,Not publicly listed
+JH-012,Sarit,Nairobi,Westlands,Mall,Restaurant & Coffee Shop,Not publicly listed
+JH-013,Westlands Square,Nairobi,Westlands,Mall,Restaurant & Coffee Shop,Not publicly listed
+JH-014,Waiyaki Way,Nairobi,Westlands,Street or town,Restaurant & Coffee Shop,Not publicly listed
+JH-015,Express Ojijo Rd,Nairobi,Westlands,Petrol station,Coffee Shop & Express Cafe,2024-02
+JH-016,Parklands,Nairobi,Parklands,Street or town,Restaurant & Coffee Shop,Not publicly listed
+JH-017,Parklands Road,Nairobi,Parklands,Street or town,Restaurant & Coffee Shop,Not publicly listed
+JH-018,Ola Parklands,Nairobi,Parklands,Petrol station,Restaurant & Coffee Shop,2026-06
+JH-019,Aga Khan Dr. Plaza,Nairobi,Parklands,Hospital,Restaurant & Coffee Shop,Not publicly listed
+JH-020,Aga Khan University Hospital,Nairobi,Parklands,Hospital,Restaurant & Coffee Shop,Not publicly listed
+JH-021,Express MP Shah,Nairobi,Parklands,Hospital,Coffee Shop & Express Cafe,Not publicly listed
+JH-022,Gigiri,Nairobi,Gigiri,Petrol station,Restaurant & Coffee Shop,Not publicly listed
+JH-023,Express Gigiri,Nairobi,Gigiri,Petrol station,Coffee Shop & Express Cafe,Not publicly listed
+JH-024,Rosslyn,Nairobi,Gigiri,Mall,Restaurant & Coffee Shop,Not publicly listed
+JH-025,Two Rivers Kiosk,Nairobi,Limuru Road,Mall,Coffee Shop & Express Cafe,Not publicly listed
+JH-026,Ciata Mall,Nairobi,Kiambu Road,Mall,Restaurant & Coffee Shop,Not publicly listed
+JH-027,AAR Hospital Kiambu Road,Nairobi,Kiambu Road,Hospital,Restaurant & Coffee Shop,Not publicly listed
+JH-028,Gertrude Express,Nairobi,Muthaiga,Hospital,Coffee Shop & Express Cafe,Not publicly listed
+JH-029,On the Go Muthaiga,Nairobi,Muthaiga,Petrol station,Coffee Shop & Express Cafe,Not publicly listed
+JH-030,Loresho,Nairobi,Loresho,Petrol station,Restaurant & Coffee Shop,2024-02
+JH-031,Lavington,Nairobi,Lavington,Petrol station,Restaurant & Coffee Shop,Not publicly listed
+JH-032,Valley Arcade,Nairobi,Lavington,Mall,Restaurant & Coffee Shop,Not publicly listed
+JH-033,Junction,Nairobi,Ngong Road,Mall,Restaurant & Coffee Shop,Not publicly listed
+JH-034,Prestige Plaza,Nairobi,Ngong Road,Mall,Restaurant & Coffee Shop,Not publicly listed
+JH-035,Yaya,Nairobi,Kilimani,Mall,Restaurant & Coffee Shop,Not publicly listed
+JH-036,Hurlingham,Nairobi,Kilimani,Mall,Restaurant & Coffee Shop,Not publicly listed
+JH-037,Shell Kilimani,Nairobi,Kilimani,Petrol station,Restaurant & Coffee Shop,Not publicly listed
+JH-038,Lenana Road,Nairobi,Kilimani,Petrol station,Restaurant & Coffee Shop,Not publicly listed
+JH-039,Kileleshwa Express,Nairobi,Kileleshwa,Petrol station,Coffee Shop & Express Cafe,Not publicly listed
+JH-040,Nairobi Hospital,Nairobi,Hurlingham,Hospital,Restaurant & Coffee Shop,Not publicly listed
+JH-041,UpperHill,Nairobi,Upper Hill,Street or town,Restaurant & Coffee Shop,Not publicly listed
+JH-042,KMA,Nairobi,Upper Hill,Street or town,Restaurant & Coffee Shop,Not publicly listed
+JH-043,Mbagathi,Nairobi,Mbagathi,Petrol station,Restaurant & Coffee Shop,Not publicly listed
+JH-044,Karen,Nairobi,Karen,Mall,Restaurant & Coffee Shop,Not publicly listed
+JH-045,Express Karen Hospital,Nairobi,Karen,Hospital,Coffee Shop & Express Cafe,Not publicly listed
+JH-046,Kerarapon,Nairobi,Karen,Petrol station,Restaurant & Coffee Shop,Not publicly listed
+JH-047,Galleria,Nairobi,Lang'ata,Mall,Restaurant & Coffee Shop,Not publicly listed
+JH-048,Express Rubis Langata,Nairobi,Lang'ata,Petrol station,Coffee Shop & Express Cafe,2024
+JH-049,South C,Nairobi,South C,Petrol station,Restaurant & Coffee Shop,Not publicly listed
+JH-050,Capital,Nairobi,Mombasa Road,Mall,Restaurant & Coffee Shop,Not publicly listed
+JH-051,Highway Mall,Nairobi,Mombasa Road,Mall,Restaurant & Coffee Shop,Not publicly listed
+JH-052,Orbit,Nairobi,Mombasa Road,Street or town,Restaurant & Coffee Shop,Not publicly listed
+JH-053,Lunga-Lunga,Nairobi,Industrial Area,Street or town,Restaurant & Coffee Shop,Not publicly listed
+JH-054,Airport View,Nairobi,Mombasa Road,Petrol station,Restaurant & Coffee Shop,Not publicly listed
+JH-055,Landside (JKIA),Nairobi,JKIA,Airport,Restaurant & Coffee Shop,Not publicly listed
+JH-056,Airside (JKIA),Nairobi,JKIA,Airport,Restaurant & Coffee Shop,Not publicly listed
+JH-057,Express SGR,Nairobi,Syokimau,Railway station,Coffee Shop & Express Cafe,Not publicly listed
+JH-058,Syokimau,Nairobi / Machakos County,Syokimau,Mall,Restaurant & Coffee Shop,Not publicly listed
+JH-059,Southfield Mall,Nairobi,Embakasi,Mall,Restaurant & Coffee Shop,Not publicly listed
+JH-060,Greenspan,Nairobi,Donholm,Mall,Restaurant & Coffee Shop,Not publicly listed
+JH-061,Rabai Road Buruburu,Nairobi,Buruburu,Petrol station,Restaurant & Coffee Shop,2026-09
+JH-062,Eastleigh,Nairobi,Eastleigh,Mall,Restaurant & Coffee Shop,Not publicly listed
+JH-063,Garden City,Nairobi,Thika Road,Mall,Restaurant & Coffee Shop,Not publicly listed
+JH-064,Thika Road Mall (TRM),Nairobi,Thika Road,Mall,Restaurant & Coffee Shop,Not publicly listed
+JH-065,Nord Ruiru,Ruiru,Thika Road,Mall,Restaurant & Coffee Shop,Not publicly listed
+JH-066,Ruaka,Ruaka,Limuru Road,Petrol station,Restaurant & Coffee Shop,2025-12
+JH-067,Thika (Vivo Energy),Thika,Thika,Petrol station,Restaurant & Coffee Shop,2024-10
+JH-068,Shell Makongeni Thika,Thika,Thika,Petrol station,Restaurant & Coffee Shop,2026-08
+JH-069,Kenol,Kenol,Nyeri,Street or town,Restaurant & Coffee Shop,2024-10
+JH-070,Gatitu,Nyeri,Nyeri,Street or town,Restaurant & Coffee Shop,Not publicly listed
+JH-071,Nanyuki,Nanyuki,Nanyuki,Mall,Restaurant & Coffee Shop,Not publicly listed
+JH-072,Meru,Meru,Meru,Street or town,Restaurant & Coffee Shop,2023-12
+JH-073,Machakos,Machakos,Machakos,Petrol station,Restaurant & Coffee Shop,Not publicly listed
+JH-074,Nyali,Mombasa,Nyali,Mall,Restaurant & Coffee Shop,2012-09
+JH-075,Links Road,Mombasa,Nyali,Petrol station,Restaurant & Coffee Shop,Not publicly listed
+JH-076,Moi International Airport (Landside),Mombasa,Moi International Airport,Airport,Restaurant & Coffee Shop,Not publicly listed
+JH-077,Moi International Airport (Airside),Mombasa,Moi International Airport,Airport,Restaurant & Coffee Shop,Not publicly listed
+JH-078,Diani,Diani Beach,Diani Beach,Mall,Restaurant & Coffee Shop,Not publicly listed
+JH-079,Express Voi,Voi,Voi,Petrol station,Coffee Shop & Express Cafe,2024
+JH-080,Express Sigona,Kikuyu,Sigona,Street or town,Coffee Shop & Express Cafe,Not publicly listed
+JH-081,On the Go Kimende,Kimende,Kimende,Petrol station,Coffee Shop & Express Cafe,2023
+JH-082,Express Maai Mahiu,Maai Mahiu,Maai Mahiu,Petrol station,Coffee Shop & Express Cafe,Not publicly listed
+JH-083,Naivasha,Naivasha,Naivasha,Mall,Restaurant & Coffee Shop,Not publicly listed
+JH-084,Nakuru,Nakuru,Nakuru CBD,Street or town,Restaurant & Coffee Shop,Not publicly listed
+JH-085,Nakuru Westside,Nakuru,Nakuru CBD,Mall,Restaurant & Coffee Shop,Not publicly listed
+JH-086,Hyrax,Nakuru,Nakuru CBD,Street or town,Restaurant & Coffee Shop,Not publicly listed
+JH-087,Narok,Narok,Narok,Petrol station,Restaurant & Coffee Shop,2026
+JH-088,Kericho,Kericho,Kericho,Mall,Restaurant & Coffee Shop,Not publicly listed
+JH-089,Eldoret,Eldoret,Eldoret,Mall,Restaurant & Coffee Shop,Not publicly listed
+JH-090,Eldoret–Kisumu Highway,Eldoret,Eldoret,Street or town,Restaurant & Coffee Shop,2025-12
+JH-091,Kisumu West End,Kisumu,Kisumu,Mall,Restaurant & Coffee Shop,Not publicly listed
+JH-092,United Kisumu,Kisumu,Kisumu,Mall,Restaurant & Coffee Shop,Not publicly listed
+JH-093,Express Kisumu Airport,Kisumu,Kisumu,Airport,Coffee Shop & Express Cafe,2024-10
+JH-094,Express Kisii,Kisii,Kisii,Petrol station,Coffee Shop & Express Cafe,Not publicly listed

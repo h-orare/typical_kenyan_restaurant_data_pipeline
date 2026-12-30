@@ -1,0 +1,29 @@
+# Secrets: never commit these
+.env
+.env.*
+!.env.example
+
+# Originals that name the restaurant chain: publish the _anonymized copies instead
+raw_source_data/
+clean_data/branches.csv
+clean_data/branch_location_review.csv
+clean_data/pizza_branches.csv
+clean_data/menu_items.csv
+synthetic_data/reviews.csv
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Editors and operating system
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Large data files. data_generators/02_generate_orders.py recreates the two order files
+synthetic_data/historical_orders.csv
+synthetic_data/historical_order_items.csv
+dashboards/data/
